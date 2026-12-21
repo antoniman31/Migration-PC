@@ -1441,6 +1441,11 @@ const CLE_LANGUE='mpc_langue_v1';
 const TRADUCTIONS={
   en:{
     'Langue':'Language',
+    "aujourd'hui":'today',
+    'hier':'yesterday',
+    'il y a {0}j':'{0}d ago',
+    '{0} Go':'{0} GB',
+    '{0} Mo':'{0} MB',
     'Rechercher dans toute la checklist':'Search the whole checklist',
     'Rechercher…':'Search…',
     'résultats':'results',
@@ -2900,6 +2905,12 @@ function fmtTaille(go){
   if(n<1)return Math.round(n*1024)+' Mo';
   return (n<10?n.toFixed(1):Math.round(n))+' Go';
 }
+// fmtTaille sert aussi aux descriptions ecrites dans le profil, qui ne se traduisent pas ; a l'ecran, l'unite suit la langue.
+function tailleAff(go){
+  const s=fmtTaille(go), n=s.slice(0,-3);
+  if(!s)return '';
+  return s.endsWith(' Go')?tr('{0} Go',n):tr('{0} Mo',n);
+}
 // Toute date et toute heure affichees le sont en heure de Paris, pas dans le fuseau du PC : une machine tout juste
 // reinstallee demarre souvent en heure du Pacifique, et « aujourd'hui » y tombait la veille ou le lendemain.
 const DATE_PARIS=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -2914,9 +2925,9 @@ function jourParis(ts){const p=partiesParis(ts);return Date.UTC(+p.year,p.month-
 function fmtDate(ts){
   if(!ts)return '';
   const diff=jourParis(Date.now())-jourParis(ts);
-  if(diff===0)return "aujourd'hui";
-  if(diff===1)return 'hier';
-  if(diff>1&&diff<7)return 'il y a '+diff+'j';
+  if(diff===0)return tr("aujourd'hui");
+  if(diff===1)return tr('hier');
+  if(diff>1&&diff<7)return tr('il y a {0}j',diff);
   const p=partiesParis(ts);
   return p.day+'/'+p.month;
 }
@@ -3280,7 +3291,7 @@ function mkAppItem(a,etats){
   const dt=(!constate&&ck&&S.dates[a.id])?'<span class="item-date">'+icone('check')+' '+fmtDate(S.dates[a.id])+'</span>':'';
   const meta=[];
   if(a.ver)meta.push(esc(String(a.ver)));
-  if(a.go)meta.push(esc(fmtTaille(a.go)));
+  if(a.go)meta.push(esc(tailleAff(a.go)));
   if(a.src)meta.push(esc(tr(String(a.src))));
   const cmd=a.w?'winget install --id '+a.w+' -e':(a.cmd||'');
 

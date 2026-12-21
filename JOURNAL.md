@@ -264,3 +264,9 @@ Audit du 21/12/2026, points 1 et 2.
 - Dans l'onglet Apps, une ligne cochée se barrait mais son carré restait vide : la règle de style ne visait que les Web apps.
 - Les deux champs de recherche n'avaient aucun anneau de focus : un `outline:none` plus précis que la règle générale.
 - `test-accessibilite.js` cherchait des lignes dans une checklist vide : ses contrôles passaient sur zéro ligne. Il charge maintenant l'exemple et exige des lignes. Vu échouer sur l'ancien code.
+
+### Dates et tailles en anglais — 21/12/2026
+
+Sur la page anglaise, la date de cochage disait encore « aujourd'hui », « hier » ou « il y a 3j », et la taille d'un logiciel « Go » ou « Mo ». Les deux passent par `tr()`. Les descriptions écrites dans un profil à partir d'un scan restent en français : ce n'est pas de l'interface.
+
+`test-anglais.js` ne les voyait pas parce qu'aucune case n'était cochée pendant ses comparaisons ; il en coche une maintenant. Vu échouer sur l'ancien code.
