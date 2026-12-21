@@ -187,7 +187,7 @@ h1{font-size:18px;font-weight:600;color:var(--tx);letter-spacing:-.3px}
 /* GLOBAL SEARCH */
 .gsearch{padding:8px 20px;border-bottom:.5px solid var(--brd);background:var(--bg);display:flex;gap:8px;align-items:center}
 .gsearch-wrap{position:relative;flex:1}
-#gsearch-input{width:100%;padding:6px 10px 6px 32px;border:.5px solid var(--brd2);border-radius:8px;background:var(--bg2);color:var(--tx);outline:none}
+#gsearch-input{width:100%;padding:6px 10px 6px 32px;border:.5px solid var(--brd2);border-radius:8px;background:var(--bg2);color:var(--tx)}
 #gsearch-input::placeholder{color:var(--tx3)}
 .gsearch-count{font-size:11px;color:var(--tx2)}
 .gsearch-count b{color:var(--acc-fort);font-weight:600}
@@ -229,7 +229,7 @@ body.compact .item{padding:5px 0}
 /* TOOLBAR */
 .tbar{padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:.5px solid var(--brd);background:transparent}
 .search-wrap{position:relative;flex:1;min-width:160px}
-.search-wrap input{width:100%;padding:6px 10px 6px 32px;border:.5px solid var(--brd2);border-radius:8px;background:var(--bg2);color:var(--tx);outline:none}
+.search-wrap input{width:100%;padding:6px 10px 6px 32px;border:.5px solid var(--brd2);border-radius:8px;background:var(--bg2);color:var(--tx)}
 .search-wrap input::placeholder{color:var(--tx3)}
 .fbs{display:flex;gap:4px;flex-wrap:wrap}
 .fb{padding:4px 9px;font-size:12px;border:.5px solid var(--brd);border-radius:8px;background:var(--bg);color:var(--tx2);white-space:nowrap}
@@ -375,14 +375,20 @@ body.compact .item{padding:5px 0}
 .b-arrive{background:var(--bg3);color:var(--tx3);border-color:var(--brd2)}
 .b-manque{background:var(--warn-bg);color:var(--warn-tx);border-color:var(--warn-bd)}
 .b-vieux{background:var(--accl);color:var(--acc-fort);border-color:var(--accb)}
+/* La case native couvre sa ligne : toute la ligne se clique et l'anneau de focus l'entoure. Boutons et liens passent au-dessus. */
+.lg-r,.item{position:relative}
+.ligne-case{display:contents}
+.case{appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;border:none;border-radius:4px;cursor:pointer}
+.case:disabled{cursor:default}
+.lg-r>button,.lg-r>a,.lg-r>span,.lg-t,.item-link{position:relative;z-index:1}
 .item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:.5px solid var(--brd);cursor:pointer;border-radius:4px}
 .item:hover{background:var(--survol)}
 .item.done .item-name{text-decoration:line-through;color:var(--tx2)}
 .item.done .item-badges,.item.done .item-desc,.item.done .save-path,.item.done .save-note{opacity:.4}
 .chkbox{width:17px;height:17px;border:1.5px solid var(--brd2);border-radius:4px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--sur-acc);font-size:11px;font-weight:700;line-height:1}
-.item.done .chkbox{background:var(--acc);border-color:var(--acc-fort)}
+.case:checked+.chkbox{background:var(--acc);border-color:var(--acc-fort)}
 .chkbox-mark{display:none}
-.item.done .chkbox-mark{display:inline}
+.case:checked+.chkbox .chkbox-mark{display:inline}
 .item-body{flex:1;min-width:0}
 .item-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .item-name{font-size:13px;font-weight:500;color:var(--tx)}
@@ -428,7 +434,7 @@ body.compact .item{padding:5px 0}
   .card{border:1px solid #ccc!important}
   .item{break-inside:avoid}
   .chkbox{border:1px solid #000!important;background:#fff!important;color:#000!important}
-  .item.done .chkbox{background:#000!important;color:#fff!important}
+  .case:checked+.chkbox{background:#000!important;color:#fff!important}
   .badge{border:.5px solid #999!important;background:#eee!important;color:#111!important}
   .item-name,.item-desc,.save-path,.save-note,.sec-hdr{color:#111!important}
   .warn-badge{border:1px solid #aaa!important;background:#fffbe6!important;color:#333!important}
@@ -791,7 +797,8 @@ body.guide-actif #gsearch-results{display:none}
    le clic à la souris reste net. L'anneau est décalé de 2 px pour rester
    lisible sur les éléments à fond coloré. */
 :focus-visible{outline:2px solid var(--acc-fort);outline-offset:2px;border-radius:6px}
-.item:focus-visible{outline-offset:-2px}
+.item .case:focus-visible{outline-offset:-2px}
+.case:focus-visible{border-radius:4px}
 /* Repli pour les navigateurs sans :focus-visible : mieux vaut un anneau
    permanent qu'aucun. */
 @supports not selector(:focus-visible){
@@ -3035,7 +3042,7 @@ function marquerPositions(){
   // onglet sans data-pos, donc sans restauration du focus après une coche.
   ONGLETS.map(function(c){return 'list-'+c;}).concat('gsearch-results').forEach(function(c){
     const p=document.getElementById(c);if(!p)return;
-    p.querySelectorAll('[role="checkbox"]').forEach(function(e,i){
+    p.querySelectorAll('input.case').forEach(function(e,i){
       e.setAttribute('data-pos',c+'-'+i);
     });
   });
@@ -3097,7 +3104,14 @@ function copyCatWinget(cat,evt){
 
 // ═══ RENDER ITEM HELPERS ═══
 // Purement visuelle : l'état accessible est porté par l'item, qui est la case.
-function mkChkbox(){return '<div class="chkbox" aria-hidden="true"><span class="chkbox-mark">'+icone('check')+'</span></div>';}
+// Une vraie case du navigateur, etendue a toute la ligne (.case) : etat, clavier et mode contraste eleve de Windows sont
+// les siens. Le carre dessine a cote n'est que son image. L'appelant l'enveloppe dans un <label class="ligne-case">, dont
+// le texte devient le nom de la case ; les boutons et liens de la ligne restent dehors, au-dessus.
+function mkChkbox(ck,action,raisonFige){
+  return '<input type="checkbox" class="case"'+(ck?' checked':'')
+      +(raisonFige?' disabled title="'+esc(raisonFige)+'"':' onchange="'+action+'"')+'>'
+    +'<span class="chkbox" aria-hidden="true"><span class="chkbox-mark">'+icone('check')+'</span></span>';
+}
 // Une adresse relevée sur l'ancien PC vaut mieux qu'une recherche : elle mène
 // au site de l'éditeur, pas à une liste de résultats où le premier lien est
 // parfois un faux installateur. Sans adresse utilisable, on retombe sur la
@@ -3288,17 +3302,14 @@ function mkAppItem(a,etats){
   // sans le dire passe pour un défaut.
   return '<div class="lg-l'+(ck?' done':'')+(constate?' lg-constate':'')
       +(ignore?' lg-ignore':'')+'">'
-    +'<div class="lg-r" role="checkbox" tabindex="0" aria-checked="'+ck+'"'
-      +(constate
-        ?' aria-disabled="true" title="'+esc(tr('Trouvé sur le PC cible par le scan : réglé, rien à cocher.'))+'"'
-        :' onclick="'+attrToggle(a)+'"')+'>'
-      +mkChkbox()
+    +'<div class="lg-r"><label class="ligne-case">'
+      +mkChkbox(ck,attrToggle(a),constate?tr('Trouvé sur le PC cible par le scan : réglé, rien à cocher.'):'')
       +'<span class="lg-n">'+esc(libelleAff(a))+dt+'</span>'
       +'<span class="lg-br" aria-hidden="true"></span>'
       +'<span class="lg-m">'+meta.join(' · ')+'</span>'
       +'<span class="lg-t">'+(ignore
           ?'<span class="badge b-ignore" title="'+esc(tr('Écarté : ne compte plus et ne sort pas dans le script winget'))+'">'+esc(tr('ignoré'))+'</span>'
-          :badgeComparaison(a,etats))+'</span>'
+          :badgeComparaison(a,etats))+'</span></label>'
       +mkBoutonIgnore(a.id,libelleAff(a),ignore)
       +'<button type="button" class="lg-plus" aria-expanded="'+ouvert+'" '
         +'aria-label="'+esc(ouvert?tr('Masquer le détail de {0}',libelleAff(a))
@@ -3368,13 +3379,13 @@ function renderPWA(){
   pwaVues.forEach(function(p){
     const ck=!!S.checked[p.id];
     const dt=ck&&S.dates[p.id]?'<span class="item-date">'+icone('check')+' '+fmtDate(S.dates[p.id])+'</span>':'';
-    html+='<div class="item'+(ck?' done':'')+'" role="checkbox" tabindex="0" aria-checked="'+ck+'" onclick="'+attrToggle(p)+'">'
-      +mkChkbox()
+    html+='<div class="item'+(ck?' done':'')+'"><label class="ligne-case">'
+      +mkChkbox(ck,attrToggle(p))
       +'<div class="item-body">'
         +'<div class="item-name-row"><span class="item-name">'+esc(libelleAff(p))+'</span>'+dt+'</div>'
         +'<div class="item-badges"><span class="badge b-sync">'+icone('check')+' '+esc(tr('Raccourci OK'))+'</span><span class="badge b-pwa">'+esc(tr('PWA Chrome'))+'</span></div>'
         +'<div class="item-desc">'+esc(texte(descAff(p)))+'</div>'
-      +'</div>'
+      +'</div></label>'
       +mkDirectLink(p.u)
     +'</div>';
   });
@@ -3414,11 +3425,11 @@ function globalSearch(){
     sec.items.forEach(function(item){
       const ck=!!S.checked[item.id];
       const name=libelleAff(item);
-      html+='<div class="item'+(ck?' done':'')+'" role="checkbox" tabindex="0" aria-checked="'+ck+'" onclick="'+attrToggle(item)+';globalSearch()">'
-        +mkChkbox()
+      html+='<div class="item'+(ck?' done':'')+'"><label class="ligne-case">'
+        +mkChkbox(ck,attrToggle(item)+';globalSearch()')
         +'<div class="item-body"><div class="item-name-row"><span class="item-name">'+esc(name)+'</span></div>'
         +'<div class="item-desc" style="margin-top:2px">'+esc(item.d?descAff(item):(item.p||''))+'</div></div>'
-      +'</div>';
+      +'</label></div>';
     });
   });
   res.classList.add('active');res.innerHTML=html;
@@ -3479,19 +3490,17 @@ function clavierGlobal(e){
     }
     return;
   }
-  if(e.key!=='Enter'&&e.key!==' '&&e.key!=='Spacebar')return;
-  const cible=e.target.closest&&e.target.closest('[role="checkbox"]');
-  if(!cible)return;
-  // Un bouton à l'intérieur de la ligne (note, copie) garde son propre rôle.
-  if(e.target!==cible&&e.target.closest('button,a,input,textarea,select'))return;
-  e.preventDefault();          // Espace ferait défiler la page
-  cible.click();
-  // Le rendu remplace la ligne : on rend le focus à celle qui a pris sa place.
-  const pos=cible.getAttribute('data-pos');
-  if(pos){
-    const suiv=document.querySelector('[data-pos="'+pos+'"]');
-    if(suiv)suiv.focus();
-  }
+  // Espace est le geste natif d'une case ; Entree cochait deja avant, on le garde.
+  if(e.key!=='Enter'||!e.target.matches||!e.target.matches('input.case'))return;
+  e.preventDefault();
+  e.target.click();
+}
+// Le rendu qui suit une coche remplace la ligne : on rend le focus a la case qui a pris sa place. La case d'origine est
+// deja sortie du document, mais l'evenement finit son trajet jusqu'ici.
+function rendreFocus(e){
+  const pos=e.target.matches&&e.target.matches('input.case')&&e.target.getAttribute('data-pos');
+  const suiv=pos&&document.querySelector('[data-pos="'+pos+'"]');
+  if(suiv)suiv.focus({preventScroll:true});
 }
 
 // ═══ VÉRIFICATION DU NOUVEAU PC ═══
@@ -4568,6 +4577,7 @@ window.addEventListener('DOMContentLoaded',function(){
   document.addEventListener('input',function(e){
   });
   document.addEventListener('keydown',clavierGlobal);
+  document.addEventListener('change',rendreFocus);
   // Le profil mémorisé prime sur celui d'exemple. appliquerProfil déclenche le rendu.
   const memorise=chargerProfilMemorise();
   try{appliquerProfil(memorise||PROFIL_DEFAUT,false);}
