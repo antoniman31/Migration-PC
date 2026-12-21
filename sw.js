@@ -21,7 +21,7 @@
 // tests/test-pwa.js. Sans cela un appareil ayant deja installe la page
 // garderait l'ancien service worker, et la correction ne lui parviendrait pas.
 // Ne pas modifier a la main : lancer `npm run sync`.
-const CACHE = "migration-pc-f2d43f9ff543";
+const CACHE = "migration-pc-22bbedbdc438";
 const SQUELETTE = [
   "./",
   "./index.html",

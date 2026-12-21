@@ -20,6 +20,17 @@ plus dire la même chose.
 
 ---
 
+## À faire par Antoni (liste du 21/12/2026)
+
+L'essentiel d'abord ; le détail et les points plus anciens restent dans les sections suivantes. Dis à Claude ce qui est vu : la ligne part.
+
+- [ ] **Premier essai sur un vrai Windows** : `scripts\diagnostic.ps1` d'abord, puis `VERIFIER-SUR-WINDOWS.md` (section 1). C'est
+      le point qui compte le plus.
+- [ ] **Réglages Pages du dépôt** : source sur « GitHub Actions » (section 2) ; à vérifier, Claude ne peut pas lire ce réglage.
+- [ ] **PC, cases à cocher** : à la souris, au clavier, et en mode contraste élevé de Windows.
+- [ ] **PC, page en anglais** : cocher un logiciel affiche « today », les tailles sont en GB et MB.
+- [ ] **AI Scan** : vérifier que les cinq options sont sur Off dans les réglages de sécurité du dépôt.
+
 ## L'ordre de travail
 
 **L'ordre n'est pas arbitraire.** Deux éléments de ce document se dissolvent dans un autre

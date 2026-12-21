@@ -39,6 +39,8 @@ for(const theme of ['light','dark']){
   const pg=await (await b.newContext({locale:'fr-FR',viewport:{width:1280,height:900}})).newPage();
   await pg.goto(HTML,{waitUntil:'networkidle'});
   await pg.evaluate(t=>document.documentElement.setAttribute('data-theme',t),theme);
+  // La checklist livree est vide : sans l'exemple, les controles des lignes comptaient zero ligne et passaient toujours.
+  await chargerExemple(pg);
   await pg.click('#tab-apps'); await pg.waitForTimeout(200);
 
   const r=await pg.evaluate(()=>{
@@ -73,8 +75,12 @@ for(const theme of ['light','dark']){
       nonFocusables:[...new Set([...document.querySelectorAll('[onclick]')]
         .filter(e=>visible(e)&&!e.matches(focusables))
         .map(e=>e.tagName.toLowerCase()+'.'+[...e.classList].join('.')))],
-      sansRole:[...document.querySelectorAll('.item')].filter(e=>e.getAttribute('role')!=='checkbox').length,
-      sansEtat:[...document.querySelectorAll('.item')].filter(e=>!e.hasAttribute('aria-checked')).length,
+      // Une vraie case dans chaque ligne, jamais un div qui en joue le role ; son nom est le texte du label qui l'entoure.
+      lignes:document.querySelectorAll('.item,.lg-l').length,
+      sansCase:[...document.querySelectorAll('.item,.lg-l')].filter(e=>e.querySelectorAll('label > input[type="checkbox"]').length!==1).length,
+      fausses:document.querySelectorAll('[role="checkbox"],div[onclick*="toggle("]').length,
+      // Un bouton ou un lien dans le label cocherait la ligne en meme temps que son propre geste.
+      melees:document.querySelectorAll('.ligne-case a,.ligne-case button').length,
       ongletsSansRole:[...document.querySelectorAll('.snav')].filter(e=>e.getAttribute('role')!=='tab').length,
       champsSansNom:[...document.querySelectorAll('input,select,textarea')]
         .filter(e=>visible(e)&&!e.getAttribute('aria-label')&&!e.getAttribute('title')
@@ -91,8 +97,10 @@ for(const theme of ['light','dark']){
   ok('contrastes suffisants',r.faibles.length,0);
   if(theme==='light'){
     ok('tout cliquable est focusable',r.nonFocusables.length,0);
-    ok('les lignes ont role=checkbox',r.sansRole,0);
-    ok('les lignes portent aria-checked',r.sansEtat,0);
+    ok('des lignes sont affichees',r.lignes>0,true);
+    ok('chaque ligne a sa vraie case, dans un label',r.sansCase,0);
+    ok('aucun div ne joue la case',r.fausses,0);
+    ok('ni bouton ni lien dans le label d\'une case',r.melees,0);
     ok('les onglets ont role=tab',r.ongletsSansRole,0);
     ok('les champs ont un nom accessible',r.champsSansNom,0);
     ok('langue déclarée',['fr','en'].indexOf(r.lang)>=0,true);
@@ -118,13 +126,23 @@ const f1=await pg.evaluate(()=>{const e=document.activeElement;const s=getComput
 console.log('   1re tabulation :',JSON.stringify(f1));
 ok('anneau de focus visible',f1.outline.indexOf('0px')<0,true);
 
+console.log('\n--- les deux recherches montrent leur focus ---');
+// Une regle « outline:none » plus precise que :focus-visible effacait l'anneau de ces deux champs, et d'eux seuls.
+await pg.click('#tab-apps');
+for(const sel of ['#gsearch-input','#panel-apps .search-wrap input']){
+  await pg.focus(sel);
+  ok('anneau de focus sur '+sel,await pg.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle!=='none'
+    &&parseFloat(getComputedStyle(document.activeElement).outlineWidth)>=2),true);
+}
+await pg.evaluate(()=>document.activeElement.blur());
+
 console.log('\n--- atteindre puis cocher une tâche ---');
 let n=0,atteint=false;
 for(let i=0;i<60;i++){await pg.keyboard.press('Tab');n++;
-  if(await pg.evaluate(()=>document.activeElement.getAttribute('role')==='checkbox')){atteint=true;break;}}
+  if(await pg.evaluate(()=>document.activeElement.matches('input[type="checkbox"].case'))){atteint=true;break;}}
 ok('une case est atteinte en '+n+' tabulations',atteint,true);
 const info=await pg.evaluate(()=>{const e=document.activeElement;
-  return {aria:e.getAttribute('aria-checked'),pos:e.getAttribute('data-pos'),
+  return {coche:e.checked,pos:e.getAttribute('data-pos'),
     outline:getComputedStyle(e).outlineWidth};});
 console.log('   état annoncé :',JSON.stringify(info));
 ok('la case focalisée a un anneau',info.outline!=='0px',true);
@@ -135,9 +153,11 @@ await pg.waitForTimeout(200);
 const apres=await pg.evaluate(()=>Object.keys(S.checked).length);
 ok('Espace coche la case',apres,avant+1);
 const apresEtat=await pg.evaluate(()=>{const e=document.activeElement;
-  return {aria:e.getAttribute('aria-checked'),role:e.getAttribute('role'),estCase:!!e.closest('.item,.lg-l')};});
+  return {coche:e.checked,estCase:!!e.closest('.item,.lg-l')};});
 console.log('   après Espace :',JSON.stringify(apresEtat));
-ok('aria-checked passe à true',apresEtat.aria,'true');
+ok('la case est cochee',apresEtat.coche,true);
+// Dans l'onglet Apps, la ligne se barrait mais le carre restait vide : la regle ne visait que les lignes des Web apps.
+ok('et sa coche se voit',await pg.evaluate(()=>getComputedStyle(document.activeElement.nextElementSibling.querySelector('.chkbox-mark')).display!=='none'),true);
 ok('le focus reste sur la case',apresEtat.estCase,true);
 
 await pg.keyboard.press('Enter');
