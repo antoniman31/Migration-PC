@@ -688,6 +688,30 @@ ok('non enregistre, en anglais',sauvegarde.en.ko.texte,'not saved');
 ok('les icônes de l\'indicateur : coche et alerte, dans les deux langues',[sauvegarde.fr.bon.ico,sauvegarde.en.bon.ico,sauvegarde.fr.ko.ico,sauvegarde.en.ko.ico].every(Boolean),true);
 ok('l\'info-bulle de l\'indicateur : aucun francais en anglais',
   francaisDans(sauvegarde.en.bon.titre+' '+sauvegarde.en.ko.titre).join(' ; '),'');
+// La date de cochage et la taille restaient en francais (audit du 21/12/2026) : aucune case n'etait cochee pendant les
+// comparaisons ci-dessus, donc aucune detection ne les voyait.
+const pn=await (await b.newContext({locale:'fr-FR'})).newPage();
+pn.on('pageerror',e=>erreursDit.push(String(e)));
+await pn.goto(HTML);
+await pn.evaluate(()=>{chargerDemo();switchTab('apps');});
+const reperes={};
+for(const l of ['fr','en']){
+  await pn.evaluate(x=>setLangue(x),l);
+  reperes[l]=await pn.evaluate(()=>{
+    const m=Date.now(), j=86400000, app=APPS_DATA[0], go=app.go;
+    const dates=[0,1,3].map(n=>fmtDate(m-n*j));
+    app.go=2.5;S.checked[app.id]=true;S.dates[app.id]=m;renderAll();
+    const ligne=document.getElementById('list-apps').textContent;
+    app.go=0.5;renderAll();
+    const petite=document.getElementById('list-apps').textContent;
+    app.go=go;delete S.checked[app.id];delete S.dates[app.id];renderAll();
+    return {dates:dates.join(' | '),jour:/aujourd'hui|today/.exec(ligne)?.[0],go:/2\.5 G[oB]/.exec(ligne)?.[0],mo:/512 M[oB]/.exec(petite)?.[0]};
+  });
+}
+ok('dates relatives, en francais',reperes.fr.dates,"aujourd'hui | hier | il y a 3j");
+ok('dates relatives, en anglais',reperes.en.dates,'today | yesterday | 3d ago');
+ok('sur la ligne cochee, en francais',[reperes.fr.jour,reperes.fr.go,reperes.fr.mo].join(' | '),"aujourd'hui | 2.5 Go | 512 Mo");
+ok('sur la ligne cochee, en anglais',[reperes.en.jour,reperes.en.go,reperes.en.mo].join(' | '),'today | 2.5 GB | 512 MB');
 ok('aucune erreur JS pendant ces scenarios',erreursDit.length?erreursDit[0]:'aucune','aucune');
 
 ok('aucune erreur JS',erreurs.length?erreurs[0]:'aucune','aucune');
