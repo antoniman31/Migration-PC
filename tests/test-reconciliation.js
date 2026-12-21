@@ -301,7 +301,7 @@ ok('avec le retour vers ce qui manque',/Revenir à ce qui manque/.test(htmlApps)
 // La ligne constatée s'affiche réglée et non cliquable : un contrôle qui ne
 // répond pas au clic sans le dire passe pour un défaut.
 ok('la ligne constatée est marquée',/lg-constate/.test(htmlApps),true);
-ok('et annoncée désactivée',/aria-disabled="true"/.test(htmlApps),true);
+ok('et annoncée désactivée',/<input type="checkbox" class="case"[^>]* disabled/.test(htmlApps),true);
 ok('le bandeau explique la règle',
   /r[ée]gl[ée]e?s? d(&#39;|&#039;|')office/.test(htmlApps),true);
 // Une ligne constatée ne porte pas de gestionnaire de bascule : c'est ce qui
@@ -312,11 +312,11 @@ const blocsLignes=htmlApps.split('<div class="lg-l').slice(1);
 const cst=blocsLignes.filter(function(b){return /^[^>]*lg-constate/.test(b);});
 ok('des lignes constatées sont rendues',cst.length,2);
 ok('aucune bascule sur une ligne constatée',
-  cst.every(function(b){return !/onclick="toggle/.test(b.split('lg-n')[0]);}),true);
+  cst.every(function(b){return !/on(?:click|change)="toggle/.test(b.split('lg-n')[0]);}),true);
 // Et une ligne encore à décider garde la sienne, sinon on aurait tout bloqué.
 const libres=blocsLignes.filter(function(b){return !/^[^>]*lg-constate/.test(b);});
 ok('la ligne à décider reste cliquable',
-  libres.length>0&&libres.every(function(b){return /onclick="toggle/.test(b.split('lg-n')[0]);}),true);
+  libres.length>0&&libres.every(function(b){return /<input type="checkbox" class="case"[^>]* onchange="toggle/.test(b.split('lg-n')[0]);}),true);
 
 // Le mode guidé ne propose pas d'installer ce que la machine porte déjà.
 const restantes=G('tachesRestantes')().map(function(e){return e.id;});
