@@ -270,3 +270,7 @@ Audit du 21/12/2026, points 1 et 2.
 Sur la page anglaise, la date de cochage disait encore « aujourd'hui », « hier » ou « il y a 3j », et la taille d'un logiciel « Go » ou « Mo ». Les deux passent par `tr()`. Les descriptions écrites dans un profil à partir d'un scan restent en français : ce n'est pas de l'interface.
 
 `test-anglais.js` ne les voyait pas parce qu'aucune case n'était cochée pendant ses comparaisons ; il en coche une maintenant. Vu échouer sur l'ancien code.
+
+### Liste « À faire par Antoni » — 21/12/2026
+
+Demandée par Antoni : ses actions étaient éparpillées dans `RESTE-A-FAIRE.md`. Elles sont en tête du fichier, les plus utiles d'abord.
