@@ -250,3 +250,9 @@ Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 3b64bd
 ### Règles communes mises à jour — 03/12/2026
 
 Bloc commun de `CLAUDE.md` aligné sur `regles-communes` (BLOC.md, commit 654227d), par la propagation automatique.
+
+### Heure de Paris dans la page — 21/12/2026
+
+Audit du 21/12/2026 : « enregistré à » et la date de cochage suivaient le fuseau du PC. Les deux passent par `partiesParis`, et « aujourd'hui », « hier » comptent des jours de calendrier au lieu de tranches de 24 h : une case cochée la veille au soir disait encore « aujourd'hui » le matin. `test-checklist.js` couvre les changements d'heure du 28/03 et du 31/10/2027 ; vu échouer sur l'ancien code.
+
+Laissées telles quelles : les dates écrites par les scripts PowerShell (`scan-pc.ps1`, `diagnostic.ps1`), qui sont celles de la machine scannée, et `CreationDate` de l'export winget, un instant UTC.

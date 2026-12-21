@@ -672,7 +672,8 @@ for(const l of ['fr','en']){
   await pm.evaluate(x=>setLangue(x),l);
   sauvegarde[l]=await pm.evaluate(()=>{
     const el=document.getElementById('save-state');
-    stockageEnPanne=false;S.lastSave=new Date(2026,9,1,14,5).getTime();updateSaveLabel();
+    // 12 h 05 UTC le 1er octobre, donc 14 h 05 a Paris quel que soit le fuseau de la machine.
+    stockageEnPanne=false;S.lastSave=Date.UTC(2026,9,1,12,5);updateSaveLabel();
     const bon={texte:el.textContent.trim(),titre:el.title,ico:el.innerHTML.indexOf('#i-check')>=0};
     stockageEnPanne=true;updateSaveLabel();
     const ko={texte:el.textContent.trim(),titre:el.title,ico:el.innerHTML.indexOf('#i-warning')>=0};

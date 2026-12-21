@@ -2893,7 +2893,26 @@ function fmtTaille(go){
   if(n<1)return Math.round(n*1024)+' Mo';
   return (n<10?n.toFixed(1):Math.round(n))+' Go';
 }
-function fmtDate(ts){if(!ts)return '';const d=new Date(ts),now=new Date(),diff=Math.floor((now-d)/86400000);if(diff===0)return "aujourd'hui";if(diff===1)return 'hier';if(diff<7)return 'il y a '+diff+'j';return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});}
+// Toute date et toute heure affichees le sont en heure de Paris, pas dans le fuseau du PC : une machine tout juste
+// reinstallee demarre souvent en heure du Pacifique, et « aujourd'hui » y tombait la veille ou le lendemain.
+const DATE_PARIS=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function partiesParis(ts){
+  const p={};
+  DATE_PARIS.formatToParts(new Date(ts)).forEach(function(x){p[x.type]=x.value;});
+  return p;
+}
+// Numero du jour de calendrier a Paris. Compter des tranches de 24 h appelait « aujourd'hui » une case cochee la veille
+// au soir, et se decalait d'un cran aux changements d'heure.
+function jourParis(ts){const p=partiesParis(ts);return Date.UTC(+p.year,p.month-1,+p.day)/86400000;}
+function fmtDate(ts){
+  if(!ts)return '';
+  const diff=jourParis(Date.now())-jourParis(ts);
+  if(diff===0)return "aujourd'hui";
+  if(diff===1)return 'hier';
+  if(diff>1&&diff<7)return 'il y a '+diff+'j';
+  const p=partiesParis(ts);
+  return p.day+'/'+p.month;
+}
 function searchUrl(name,e){
   // Avec un modèle déclaré, on cherche le support du constructeur plutôt que
   // les mots génériques de l'intitulé : « ASUS B850-A pilote chipset » amène
@@ -2957,8 +2976,8 @@ function updateSaveLabel(){
   el.title=tr("Dans ce navigateur, pour ce fichier. L'export JSON est le seul transfert fiable.");
 }
 function fmtHeure(ts){
-  const d=new Date(ts);
-  return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+  const p=partiesParis(ts);
+  return p.hour+':'+p.minute;
 }
 
 // ═══ THEME ═══
