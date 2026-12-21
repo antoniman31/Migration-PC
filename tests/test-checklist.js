@@ -162,4 +162,21 @@ if(fs.existsSync(fInv)){
   eq('categories deduites',Object.keys(G('CATS')).length>=2,true);
 }
 
+console.log('\n--- dates et heures en heure de Paris, quel que soit le fuseau du PC ---');
+{
+  const a=(maintenant,ts)=>{G('Date').now=()=>Date.parse(maintenant);return G('fmtDate')(Date.parse(ts));};
+  const reelle=G('Date').now;
+  eq('heure d\'hiver (UTC+1)',G('fmtHeure')(Date.parse('2026-12-31T23:05:00Z')),'00:05');
+  eq('heure d\'ete (UTC+2)',G('fmtHeure')(Date.parse('2027-07-14T22:05:00Z')),'00:05');
+  eq('avant le saut du 28/03/2027',G('fmtHeure')(Date.parse('2027-03-28T00:59:00Z')),'01:59');
+  eq('apres le saut du 28/03/2027',G('fmtHeure')(Date.parse('2027-03-28T01:00:00Z')),'03:00');
+  eq('case cochee hier soir, vue ce matin',a('2026-12-21T07:00:00Z','2026-12-20T21:00:00Z'),'hier');
+  eq('23 h 30 UTC est deja le lendemain a Paris',a('2026-12-21T07:00:00Z','2026-12-20T23:30:00Z'),"aujourd'hui");
+  eq('la nuit de 25 h du 31/10/2027 compte un jour',a('2027-11-01T07:00:00Z','2027-10-30T22:30:00Z'),'hier');
+  eq('la nuit de 23 h du 28/03/2027 aussi',a('2027-03-28T22:30:00Z','2027-03-28T21:30:00Z'),'hier');
+  eq('au-dela de six jours, la date de Paris',a('2027-01-20T07:00:00Z','2026-12-31T23:30:00Z'),'01/01');
+  eq('horloge du PC revenue en arriere',a('2026-12-20T07:00:00Z','2026-12-22T07:00:00Z'),'22/12');
+  G('Date').now=reelle;
+}
+
 console.log(process.exitCode?'\nDES TESTS ONT ÉCHOUÉ':'\nTOUS LES TESTS PASSENT');
