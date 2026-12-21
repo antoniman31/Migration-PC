@@ -79,7 +79,7 @@ ok('le blanc ne se pose que sur --acc-fond ou --danger-fond',blancSurMauvaisFond
 // La coche d'une case cochee est un signe graphique : 3:1 contre son fond,
 // dans les deux themes (WCAG 1.4.11). A l'audit du 24/11/2026, la coche
 // blanche d'une case « apres reinstallation » cochee tombait a 2,03:1 sur le
-// vert clair du theme sombre. On lit chaque regle « .done .chkbox », son fond
+// vert clair du theme sombre. On lit chaque regle « .done .chkbox » ou « :checked+.chkbox », son fond
 // et sa couleur (a defaut, celle de .chkbox), puis on mesure avec les jetons.
 function jetonsDe(css,sel){
   const i=css.indexOf(sel+'{'); if(i<0)return {};
@@ -94,7 +94,7 @@ ok('le calcul du rapport est le bon (noir sur blanc 21:1, #767676 sur blanc 4,54
 const style=html.slice(d,f).replace(/@media print\s*\{(?:[^{}]|\{[^{}]*\})*\}/g,'');
 const clair=jetonsDe(style,':root'), sombre={...clair,...jetonsDe(style,'[data-theme=dark]')};
 const couleurCase=(/\n\.chkbox\{[^}]*;color:var\(--([\w-]+)\)/.exec(style)||[])[1];
-const coches=[...style.matchAll(/\n([^{}\n]*\.done \.chkbox)\{([^}]*)\}/g)].map(m=>{
+const coches=[...style.matchAll(/\n([^{}\n]*(?:\.done \.|:checked\+\.)chkbox)\{([^}]*)\}/g)].map(m=>{
   const fond=(/background:var\(--([\w-]+)\)/.exec(m[2])||[])[1];
   const coul=(/(?:^|;)color:var\(--([\w-]+)\)/.exec(m[2])||[])[1]||couleurCase;
   return {sel:m[1].trim(),fond,coul};
