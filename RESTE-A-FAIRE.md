@@ -29,7 +29,6 @@ L'essentiel d'abord ; le détail et les points plus anciens restent dans les sec
 - [ ] **Réglages Pages du dépôt** : source sur « GitHub Actions » (section 2) ; à vérifier, Claude ne peut pas lire ce réglage.
 - [ ] **PC, cases à cocher** : à la souris, au clavier, et en mode contraste élevé de Windows.
 - [ ] **PC, page en anglais** : cocher un logiciel affiche « today », les tailles sont en GB et MB.
-- [ ] **AI Scan** : vérifier que les cinq options sont sur Off dans les réglages de sécurité du dépôt.
 
 ## L'ordre de travail
 
