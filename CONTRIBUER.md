@@ -279,44 +279,42 @@ Ce garde-fou suppose que Pages publie par le workflow et non par la branche — 
 
 ## Déploiement
 
-```
-Migration-PC/
-│   # Les deux seuls fichiers qu'on ouvre
-├── Migration PC.bat              # le menu : il demande quoi faire et lance le reste
-├── index.html                    # la checklist (tout est dedans)
-│
-│   # Ce que le menu appelle — à lire, pas à lancer à la main
-├── scripts/migration-pc.ps1      # le menu qui aiguille
-├── scripts/lanceur-actions.ps1   # ce qu'il propose et ce qu'il vérifie avant
-├── scripts/lib-detection.ps1     # détection partagée par tous les scripts
-├── scripts/ecrire-resultat.ps1   # pose le résultat à côté de la page et l'ouvre
-├── scripts/scan-pc.ps1           # fige la source, puis constate sur la cible
-├── scripts/lib-langue.ps1        # la langue des scripts : Texte(), messages, encodage de la console
-├── scripts/diagnostic.ps1        # ramasse de quoi comprendre un incident sur un vrai Windows
-│
-├── manifest.json, sw.js, icons/  # installation et fonctionnement hors ligne
-├── presets/exemple.json          # la checklist livrée, aussi embarquée dans index.html
-├── presets/demonstration.json    # l'exemple garni, chargé à la demande
-├── scripts-sync.js               # recopie le profil et le nom de cache du sw
-├── captures/                     # images du README
-├── refaire-captures.js           # les refabrique — `node refaire-captures.js`
-├── resultat-scan.js              # écrit par les scripts, lu par la page en file://
-├── instantane-source.json        # le relais : posé par le scan source, relu par le scan cible
-├── tests/                        # suites Node, PowerShell et navigateur
-├── verifier-comme-ci.sh          # rejoue localement les 18 étapes du job Linux
-├── package.json                  # scripts de test uniquement
-├── winget-restant.json           # écrit par le scan cible, joué par le menu
-├── COUVERTURE.md                 # ce que le scan détecte, refuse et ne peut pas
-├── FORMATS.md                    # les fichiers que la page lit et écrit
-├── CONTRIBUER.md                 # ce fichier : tests, CI, publication
-├── README.md, README.en.md       # la présentation, en français puis en anglais
-├── VERIFIER-SUR-WINDOWS.md       # le premier essai sur un vrai PC, et ce qui n'est pas un défaut
-├── RESTE-A-FAIRE.md              # ce qui reste, dans quel ordre, et pourquoi
-├── CLAUDE.md                     # les règles qui ont déjà coûté cher
-├── construire-zip.sh             # fabrique l'archive proposée au téléchargement
-├── LICENSE                       # GNU AGPL v3
-└── .github/workflows/ci.yml      # tests, puis publication si tout est vert
-```
+**Les deux seuls fichiers qu'on ouvre**
+
+- `Migration PC.bat` : le menu : il demande quoi faire et lance le reste
+- `index.html` : la checklist (tout est dedans)
+
+**Ce que le menu appelle — à lire, pas à lancer à la main**
+
+- `scripts/migration-pc.ps1` : le menu qui aiguille
+- `scripts/lanceur-actions.ps1` : ce qu'il propose et ce qu'il vérifie avant
+- `scripts/lib-detection.ps1` : détection partagée par tous les scripts
+- `scripts/ecrire-resultat.ps1` : pose le résultat à côté de la page et l'ouvre
+- `scripts/scan-pc.ps1` : fige la source, puis constate sur la cible
+- `scripts/lib-langue.ps1` : la langue des scripts : Texte(), messages, encodage de la console
+- `scripts/diagnostic.ps1` : ramasse de quoi comprendre un incident sur un vrai Windows
+- `manifest.json, sw.js, icons/` : installation et fonctionnement hors ligne
+- `presets/exemple.json` : la checklist livrée, aussi embarquée dans index.html
+- `presets/demonstration.json` : l'exemple garni, chargé à la demande
+- `scripts-sync.js` : recopie le profil et le nom de cache du sw
+- `captures/` : images du README
+- `refaire-captures.js` : les refabrique — `node refaire-captures.js`
+- `resultat-scan.js` : écrit par les scripts, lu par la page en file://
+- `instantane-source.json` : le relais : posé par le scan source, relu par le scan cible
+- `tests/` : suites Node, PowerShell et navigateur
+- `verifier-comme-ci.sh` : rejoue localement les 18 étapes du job Linux
+- `package.json` : scripts de test uniquement
+- `winget-restant.json` : écrit par le scan cible, joué par le menu
+- `COUVERTURE.md` : ce que le scan détecte, refuse et ne peut pas
+- `FORMATS.md` : les fichiers que la page lit et écrit
+- `CONTRIBUER.md` : ce fichier : tests, CI, publication
+- `README.md, README.en.md` : la présentation, en français puis en anglais
+- `VERIFIER-SUR-WINDOWS.md` : le premier essai sur un vrai PC, et ce qui n'est pas un défaut
+- `RESTE-A-FAIRE.md` : ce qui reste, dans quel ordre, et pourquoi
+- `CLAUDE.md` : les règles qui ont déjà coûté cher
+- `construire-zip.sh` : fabrique l'archive proposée au téléchargement
+- `LICENSE` : GNU AGPL v3
+- `.github/workflows/ci.yml` : tests, puis publication si tout est vert
 
 Les captures du README se refabriquent par `node refaire-captures.js`. Une capture ne casse
 aucun test, donc rien ne signale qu'elle a vieilli : celles-ci ont montré une page à six

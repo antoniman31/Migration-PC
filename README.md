@@ -33,16 +33,18 @@ tout le reste est dans `scripts/`, là pour être lu.
 **Entre les deux, sauvegardez vos fichiers personnels** : le scan liste, il ne copie rien, et
 ce projet n'outille pas cette étape.
 
-```
-PC SOURCE                                        PC CIBLE
-(celui qu'on quitte)                (le neuf, ou le même réinstallé)
-────────────────────                ───────────────────────────────
-scan-pc.ps1 -Role source                  scan-pc.ps1 -Role cible
-        │                                           │
-        └──► instantane-source-AAAA-MM-JJ.json ──┐  └──► instantane-cible-….json
-                                                 │              │
-                                                 └──► index.html ◄┘
-                                                    compare les deux
+```mermaid
+flowchart TB
+  subgraph S["PC source : celui qu'on quitte"]
+    A["scan-pc.ps1 -Role source"]
+  end
+  subgraph C["PC cible : le neuf, ou le même réinstallé"]
+    B["scan-pc.ps1 -Role cible"]
+  end
+  A --> IS["instantane-source-AAAA-MM-JJ.json"]
+  B --> IC["instantane-cible-….json"]
+  IS --> H["index.html compare les deux"]
+  IC --> H
 ```
 
 Le même script tourne des deux côtés : il fige l'état de la machine, et c'est la page qui
